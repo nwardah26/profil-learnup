@@ -1,0 +1,140 @@
+<!DOCTYPE html> <!-- menandakan dokumen ini html -->
+<html lang="eng"> <!-- menandakan dokumen ini berbahasa inggris -->
+
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /> <!-- membantu untuk tampilan website nya bisa di hp atau device lainnya -->
+<title>FAQ</title>
+
+<style>
+:root {
+--bg:#235284; /* warna biru sebagai bg */
+--card:#fff; /* warna kotak */
+--text:#333; /* warna text */
+--muted:#333 /* warna text untuk penjelasan icon */
+--line:#e5e7eb; /* warna garis */
+--primary:#000; /* warna untuk lainnya */
+--chip:#eef2ff;          /* latar chip status */
+--radius:18px;
+--shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* biar semua elemen konsisten dalam ukutannya */
+*{
+box-sizing:border-box
+}
+
+
+body{
+font-family:times new romann;
+background:var(--bg);
+margin:0;
+padding:60px 20px;
+color:var(--text);
+}
+
+.faq-container{
+max-width:800px;
+margin:auto;
+background:var(--card);
+border-radius:var(--radius);
+box-shadow:var(--shadow);
+padding:40px;
+}
+
+.faq-title{
+text-align:center;
+font-size:clamp(26px,4vw,36px);
+font-weight:700;
+color:var(--primary);
+margin-bottom:30px;
+}
+
+.faq-item{
+border-bottom:1px solid #e5e7eb;
+padding:16px 0;
+}
+
+.faq-question{
+font-weight:600;
+font-size:18px;
+cursor:pointer;
+display:flex;
+justify-content:space-between;
+align-items:center;
+transition:color .3s;
+}
+
+.faq-question:hover{
+color:var(--primary);
+}
+
+.faq-answer{
+max-height:0;
+overflow:hidden;
+color:#475569;
+font-size:16px;
+line-height:1.6;
+transition:max-height .4s ease,opacity .4s ease;
+opacity:0;
+}
+
+.faq-item.active .faq-answer{
+max-height:300px;
+opacity:1;
+}
+
+.faq-item.active .faq-question::after{
+content:"−";
+}
+
+.faq-question::after{
+content:"+";
+font-weight:700;
+font-size:22px;
+color:var(--primary);
+margin-left:10px;
+transition:transform .3s;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="faq-container">
+<div class="faq-title">Pertanyaan yang Sering Diajukan</div>
+
+<div class="faq-item">
+<div class="faq-question">Apa itu LearnUp?</div>
+<div class="faq-answer">LearnUp adalah platform belajar online interaktif yang membantu siswa memahami materi dengan cara yang menyenangkan melalui video, kuis, dan simulasi ujian.</div>
+</div>
+
+<div class="faq-item">
+<div class="faq-question">Apakah saya bisa belajar gratis?</div>
+<div class="faq-answer">Tentu! LearnUp menyediakan beberapa kursus gratis dan latihan soal yang bisa kamu akses tanpa biaya. Untuk fitur premium, kamu bisa berlangganan kapan pun.</div>
+</div>
+
+<div class="faq-item">
+<div class="faq-question">Bagaimana cara menyimpan progres belajar saya?</div>
+<div class="faq-answer">Progres belajar akan tersimpan otomatis setiap kali kamu menyelesaikan video, latihan soal, atau kuis selama kamu login ke akunmu.</div>
+</div>
+
+<div class="faq-item">
+<div class="faq-question">Apakah saya bisa mengakses lewat HP?</div>
+<div class="faq-answer">Ya! LearnUp sepenuhnya responsif dan bisa diakses lewat HP, tablet, maupun laptop tanpa perlu aplikasi tambahan.</div>
+</div>
+
+</div>
+
+<script>
+const faqs = document.querySelectorAll('.faq-item');
+faqs.forEach(faq=>{
+faq.addEventListener('click', ()=>{
+faq.classList.toggle('active');
+});
+});
+</script>
+
+</body>
+</html>

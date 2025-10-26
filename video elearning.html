@@ -1,0 +1,337 @@
+<!DOCTYPE html> <!-- menandakan dokumen ini html -->
+<html lang="eng"> <!-- menandakan dokumen ini berbahasa inggris -->
+
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /> <!-- membantu untuk tampilan website nya bisa di hp atau device lainnya -->
+<title>My Course</title>
+
+<style>
+:root {
+--bg:#235284; /* warna biru sebagai bg */
+--card:#fff; /* warna kotak */
+--text:#333; /* warna text */
+--muted:#333 /* warna text untuk penjelasan icon */
+--line:#e5e7eb; /* warna garis */
+--primary:#000; /* warna untuk lainnya */
+--chip:#eef2ff;  /* latar chip status */
+--radius:18px;
+--shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* biar semua elemen konsisten dalam ukutannya */
+*{
+box-sizing:border-box
+}
+
+body{
+margin:0;
+font-family:times new roman;
+background:var(--card);
+color:var(--text);
+}
+
+.container{
+max-width:1200px;
+margin:20px auto;
+padding:0 20px
+}
+
+/* header */
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px
+}
+
+.header .left{
+display:flex;
+gap:10px;
+align-items:center
+}
+
+/* bagian kelas video */
+.badge{
+background:var(--chip);
+color:var(--text);
+padding:6px 10px;
+border-radius:999px;
+font-weight:700;
+font-size:15px
+}
+
+.btn{
+border:0;
+border-radius:10px;
+padding:10px 14px;
+font-weight:700;cursor:pointer}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--primary)}
+
+/* layout */
+.main{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media (max-width:1000px){.main{grid-template-columns:1fr}}
+.card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+
+/* player */
+.player{position:relative;border-radius:12px;overflow:hidden;background:#000}
+video, iframe{width:100%;height:480px;background:#000}
+@media (max-width:700px){video,iframe{height:220px}}
+.meta{margin-top:12px}
+.title{font-size:22px;font-weight:800;margin:0 0 6px}
+.desc{color:#334155;line-height:1.7}
+
+/* chapters + notes */
+.side .block{margin-bottom:14px}
+.block h3{margin:0 0 8px;font-size:14px;color:#334155;text-transform:uppercase;letter-spacing:.08em}
+.ch-list{display:grid;gap:8px}
+.ch{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;display:flex;justify-content:space-between;align-items:center}
+.ch .time{font-weight:700;color:var(--primary)}
+.note-area{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.small{font-size:12px;color:var(--muted)}
+
+/* progress bar */
+.progress{height:8px;background:#e9eef7;border-radius:999px;overflow:hidden;margin-top:10px}
+.progress span{display:block;height:100%;width:0;background:var(--primary);transition:width .25s ease}
+
+/* discussion */
+.discuss{margin-top:18px}
+.discuss-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sort{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.comment-form{display:grid;gap:10px;margin-bottom:12px}
+.comment-form input,.comment-form textarea{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font:inherit}
+.thread{display:grid;gap:10px}
+.comment{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.meta-line{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.name{font-weight:700}
+.time{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:10px}
+.link{background:transparent;border:0;color:#475569;cursor:pointer}
+.like.active{color:#ef4444}
+.reply-box{margin-top:8px}
+.reply{margin-left:18px;margin-top:6px;border-left:3px solid #eaeef6;padding-left:10px}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="header">
+    <div class="left">
+      <span class="badge">Kelas Video</span>
+      <span class="small">POV Murid</span>
+    </div>
+    <div class="right">
+      <button id="markDone" class="btn primary">Tandai Selesai</button>
+    </div>
+  </header>
+
+  <section class="main">
+    <!-- LEFT: Video & deskripsi -->
+    <div class="card">
+      <div class="player">
+        <video id="vid" controls playsinline style="display:none"></video>
+        <iframe id="yt" title="YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <div class="meta">
+        <h2 id="ttl" class="title">Pengenalan Penalaran Umum</h2>
+        <p id="dsc" class="desc">Di video ini kamu akan memahami gambaran umum materi, contoh tipe soal, dan tips strategi pengerjaan.</p>
+        <div class="progress"><span id="bar"></span></div>
+        <div class="small" id="progText" style="margin-top:6px">Progres: 0%</div>
+      </div>
+
+      <!-- Diskusi -->
+      <div class="discuss">
+        <div class="discuss-head">
+          <strong>Diskusi Kelas</strong>
+          <select id="sort" class="sort">
+            <option value="new">Terbaru</option>
+            <option value="old">Terlama</option>
+          </select>
+        </div>
+
+        <div class="comment-form">
+          <input id="cName" placeholder="Namamu (opsional)">
+          <textarea id="cText" placeholder="Tanyakan sesuatu atau tulis komentarmu..."></textarea>
+          <div style="text-align:right"><button class="btn primary" id="send">Kirim</button></div>
+        </div>
+
+        <div id="thread" class="thread"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Chapters & Catatan -->
+    <aside class="card side">
+      <div class="block">
+        <h3>Chapters</h3>
+        <div id="chapters" class="ch-list"></div>
+        <div class="small" style="margin-top:6px">Klik waktu untuk lompat ke bagian tersebut.</div>
+      </div>
+
+      <div class="block">
+        <h3>Catatanmu</h3>
+        <textarea id="notes" class="note-area" placeholder="Tulis poin penting atau pertanyaanmu..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <span class="small">Tersimpan otomatis di perangkat ini</span>
+          <button class="btn ghost" id="saveNotes">Simpan</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<script>
+/* ========== UTIL & STATE ========== */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const store={set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),get:(k,def)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(def))};
+const getQS = k => new URLSearchParams(location.search).get(k);
+
+const videoId = getQS('yt') || 'dQw4w9WgXcQ'; // default contoh
+const fileSrc = getQS('src');                 // ?src=url.mp4
+const keyPrefix = fileSrc ? `cls:file:${fileSrc}` : `cls:yt:${videoId}`;
+
+/* ========== PLAYER SETUP ========== */
+const vid = $('#vid'), yt = $('#yt'), bar = $('#bar'), progText = $('#progText');
+
+// if mp4 provided -> native video
+if(fileSrc){
+  yt.style.display='none'; vid.style.display='block'; vid.src = fileSrc;
+}else{
+  vid.style.display='none'; yt.style.display='block';
+  // resume time from localStorage if exists
+  const start = store.get(`${keyPrefix}:time`, 0);
+  yt.src = `https://www.youtube.com/embed/${videoId}?rel=0&start=${Math.floor(start)}`;
+}
+
+// progress for native video
+function updateProgress(current, duration){
+  const pct = duration>0 ? (current/duration)*100 : 0;
+  bar.style.width = `${pct}%`;
+  progText.textContent = `Progres: ${Math.floor(pct)}%`;
+}
+if(fileSrc){
+  const last = store.get(`${keyPrefix}:time`, 0);
+  if(last>0){ vid.currentTime = last; }
+  vid.addEventListener('timeupdate', ()=> {
+    updateProgress(vid.currentTime, vid.duration||1);
+    // simpan tiap 5 detik
+    if(Math.floor(vid.currentTime)%5===0){ store.set(`${keyPrefix}:time`, vid.currentTime); }
+  });
+  vid.addEventListener('ended', ()=> { updateProgress(1,1); store.set(`${keyPrefix}:done`, true); });
+} else {
+  // untuk YouTube, tidak pakai API — progress kira-kira via waktu yang disimpan manual
+  // simpan stempel waktu ketika user klik chapter (lihat handler di bawah)
+  const last = store.get(`${keyPrefix}:time`, 0);
+  const pct = Math.min(last/ (20*60) *100, 100); // asumsi durasi 20 menit jika tidak diketahui
+  bar.style.width = `${pct}%`;
+  progText.textContent = `Progres (perkiraan): ${Math.floor(pct)}%`;
+}
+
+/* ========== DATA KELAS (contoh) ========== */
+const COURSE = {
+  title: 'Pengenalan Penalaran Umum',
+  desc: 'Gambaran materi, contoh tipe soal, dan strategi pengerjaan yang efektif.',
+  chapters: [
+    { t: 0,    label:'Pendahuluan' },
+    { t: 60,   label:'Apa itu Penalaran Umum' },
+    { t: 210,  label:'Contoh Soal & Pola' },
+    { t: 480,  label:'Strategi & Tips' },
+    { t: 720,  label:'Ringkasan' }
+  ]
+};
+$('#ttl').textContent = COURSE.title;
+$('#dsc').textContent = COURSE.desc;
+
+/* ========== CHAPTERS RENDER + JUMP ========== */
+function fmt(s){ const m=Math.floor(s/60).toString().padStart(2,'0'); const ss=(s%60).toString().padStart(2,'0'); return `${m}:${ss}`;}
+const chWrap = $('#chapters');
+COURSE.chapters.forEach(ch=>{
+  const div = document.createElement('div');
+  div.className='ch';
+  div.innerHTML = `<div><strong>${ch.label}</strong></div><a class="time">${fmt(ch.t)}</a>`;
+  div.querySelector('.time').addEventListener('click', ()=>{
+    if(fileSrc){
+      vid.currentTime = ch.t; vid.play();
+    }else{
+      // reload iframe with start time (tanpa API)
+      yt.src = `https://www.youtube.com/embed/${videoId}?rel=0&start=${ch.t}`;
+      // simpan waktu utk estimasi progress
+      store.set(`${keyPrefix}:time`, ch.t);
+      const pct = Math.min((ch.t/(20*60))*100,100);
+      bar.style.width = `${pct}%`;
+      progText.textContent = `Progres (perkiraan): ${Math.floor(pct)}%`;
+    }
+  });
+  chWrap.appendChild(div);
+});
+
+/* ========== CATATAN PRIBADI ========== */
+$('#notes').value = store.get(`${keyPrefix}:notes`, '');
+$('#saveNotes').onclick = ()=>{ store.set(`${keyPrefix}:notes`, $('#notes').value); alert('Catatan tersimpan.'); };
+
+/* ========== DISKUSI ========== */
+let comments = store.get(`${keyPrefix}:comments`, []);
+const thread = $('#thread');
+
+function esc(s){return s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]))}
+function gid(){return Math.random().toString(36).slice(2,9)}
+function saveComments(){ store.set(`${keyPrefix}:comments`, comments); }
+
+function renderComments(){
+  thread.innerHTML='';
+  const sorted = [...comments].sort((a,b)=> $('#sort').value==='new' ? b.time-a.time : a.time-b.time);
+  sorted.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='comment';
+    div.innerHTML = `
+      <div class="meta-line"><span class="name">${c.name||'Anonim'}</span>
+      <span class="time">• ${new Date(c.time).toLocaleString()}</span></div>
+      <div class="text">${esc(c.text).replace(/\n/g,'<br>')}</div>
+      <div class="controls" style="margin-top:6px">
+        <button class="link like ${c.likes>0?'active':''}">❤ ${c.likes||0}</button>
+        <button class="link rBtn">Balas</button>
+      </div>
+      <div class="reply-box" style="display:none">
+        <textarea class="input" rows="2" placeholder="Tulis balasan..."></textarea>
+        <div style="text-align:right;margin-top:6px"><button class="btn ghost small sendR">Kirim</button></div>
+      </div>
+    `;
+    // like
+    div.querySelector('.like').onclick=()=>{ c.likes=(c.likes||0)+1; saveComments(); renderComments(); };
+    // reply toggle
+    const rb = div.querySelector('.reply-box');
+    div.querySelector('.rBtn').onclick=()=> rb.style.display = rb.style.display==='none'?'block':'none';
+    div.querySelector('.sendR').onclick=()=>{
+      const ta = rb.querySelector('textarea'); const txt = ta.value.trim(); if(!txt) return;
+      c.replies=c.replies||[]; c.replies.push({id:gid(), name: $('#cName').value.trim()||'Anonim', text:txt, time:Date.now()});
+      ta.value=''; rb.style.display='none'; saveComments(); renderComments();
+    };
+    // replies
+    (c.replies||[]).sort((a,b)=>a.time-b.time).forEach(r=>{
+      const rd = document.createElement('div'); rd.className='reply';
+      rd.innerHTML = `<div class="meta-line"><span class="name">${r.name||'Anonim'}</span>
+      <span class="time">• ${new Date(r.time).toLocaleString()}</span></div>
+      <div class="text">${esc(r.text).replace(/\n/g,'<br>')}</div>`;
+      div.appendChild(rd);
+    });
+    thread.appendChild(div);
+  });
+}
+$('#send').onclick=()=>{
+  const txt = $('#cText').value.trim(); if(!txt) return;
+  comments.push({id:gid(), name: $('#cName').value.trim()||'Anonim', text:txt, time:Date.now(), likes:0, replies:[]});
+  $('#cText').value=''; saveComments(); renderComments();
+};
+$('#sort').onchange=renderComments;
+renderComments();
+
+/* ========== MARK DONE ========== */
+$('#markDone').onclick = ()=>{
+  store.set(`${keyPrefix}:done`, true);
+  alert('Mantap! Kamu sudah menandai video ini selesai ✅');
+};
+</script>
+</body>
+</html>
